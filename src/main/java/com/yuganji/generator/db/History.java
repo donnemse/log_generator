@@ -2,6 +2,7 @@ package com.yuganji.generator.db;
 
 import com.yuganji.generator.model.HistoryDto;
 import lombok.*;
+import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
 
@@ -39,6 +40,11 @@ public class History {
 
     private String error;
 
+    @Formula("case when detail is not null then (select prev.detail from history prev " +
+            "where prev.fid = fid and prev.type = type and prev.id < id " +
+            "and prev.detail is not null order by prev.id desc limit 1) end")
+    private String last;
+
     public HistoryDto toDto(){
         return HistoryDto.builder()
                 .id(this.id)
@@ -49,6 +55,7 @@ public class History {
                 .lastModified(this.lastModified)
                 .msg(this.msg)
                 .detail(this.detail)
+                .last(this.last)
                 .error(this.error)
                 .build();
     }

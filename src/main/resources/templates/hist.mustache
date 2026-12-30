@@ -87,14 +87,14 @@
                    but = [
                        gridjs.h('button', {
                         className: 'btn btn-outline-success diff-button',
-                        onClick: () => diffInit(`${row.cells[1].data}`, `${row.cells[6].data}`)
+                        onClick: () => diffCurrent(row.cells[1].data, row.cells[6].data)
                       }, 'Diff(now)'),
                    ];
                    if (row.cells[8].data != null && row.cells[8].data !== row.cells[6].data) {
                        but.push(
                            gridjs.h('button', {
                                className: 'btn btn-outline-success diff-button',
-                               onClick: () => diffInit(`${row.cells[8].data}`, `${row.cells[6].data}`)
+                               onClick: () => diffModal(row.cells[8].data, row.cells[6].data)
                            }, 'Diff(last)')
                        );
                    }
@@ -139,7 +139,7 @@
                     hist.detail,
                     hist.error,
                     hist.last,
-                ]), total: data => data.data.total_elements -1
+                ]), total: data => data.data.total_elements
             }
         }).render(document.getElementById('table'));
     });
@@ -159,37 +159,23 @@
         $(".modal").modal("show");
     }
     
-    function diffInit(origin, yaml) {
-        if(!isNaN(parseInt(origin))){
-            axios.get(CTX + '/api/loggers/' + origin)
+    function diffCurrent(fid, yaml) {
+        axios.get(CTX + '/api/loggers/' + fid)
             .then(function (response) {
-                let data = response.data.data;
-                if (data != undefined) {
-                	origin = data.yaml_str;
-                } else {
-                	origin = '';
-                }
+                let logger = response.data.data;
+                diffModal(logger ? logger.yaml_str : '', yaml);
             })
             .catch(function (error) {
                 console.log(error);
-            })
-            .then(function () {
-                if (origin === yaml) {
-                    alert('No differences found.');
-                    return;
-                }
-                diffModal(origin, yaml);
+                alert('Could not load the current logger configuration.');
             });
-            return;
-        }
+    }
+
+    function diffModal(origin, yaml){
         if (origin === yaml) {
             alert('No differences found.');
             return;
         }
-        diffModal(origin, yaml);
-    }
-    
-    function diffModal(origin, yaml){
         initModal();
         $(".modal-title").text("Diff")
         differ = new AceDiff({

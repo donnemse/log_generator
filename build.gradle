@@ -55,7 +55,8 @@ tasks.named('test') {
 }
 
 test {
-    exclude '**/*'
+    // Keep the existing application tests and benchmarks excluded.
+    exclude '**/LogGenerator/**'
 }
 // ponytail: fixed jar name so Dockerfile doesn't change on every version bump
 bootJar {
